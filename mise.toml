@@ -48,7 +48,7 @@ run = [
 description = "actionlint, shellcheck and zizmor"
 run = [
   "mise exec -- actionlint",
-  "mise exec -- shellcheck run.sh scripts/*.sh .githooks/*",
+  "mise exec -- shellcheck run.sh scripts/*.sh .github/scripts/*.sh .githooks/*",
   "mise exec -- zizmor .",
 ]
 

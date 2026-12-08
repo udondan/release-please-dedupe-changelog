@@ -140,7 +140,7 @@ jobs:
         run: actionlint
 
       - name: shellcheck
-        run: shellcheck run.sh scripts/*.sh .githooks/*
+        run: shellcheck run.sh scripts/*.sh .github/scripts/*.sh .githooks/*
 
       - name: zizmor
         run: zizmor .
@@ -181,9 +181,17 @@ jobs:
             exit 1
           fi
 
+  # CodeQL analyses of the workflows and the Python code. The workflow also runs weekly by itself.
+  codeql:
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      contents: read
+      security-events: write # upload the results
+
   # The only test check the ruleset requires, whatever jobs are added later.
   required:
     needs:
+      - codeql
       - coverage
       - lint
       - qlty
