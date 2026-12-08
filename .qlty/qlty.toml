@@ -113,10 +113,12 @@ file_patterns = ["tests/unit/fixtures/**"]
 # Workflows start with `on:`, which yamllint reads as a boolean key.
 [[triage]]
 match.rules = ["yamllint:truthy"]
+match.file_patterns = [".github/workflows/**"]
 set.ignored = true
 
-# Long `uses:` lines with SHA pins, descriptions and comments are easier to read
-# unwrapped.
+# Long `uses:` lines with SHA pins, input descriptions and comments in the
+# GitHub configuration are easier to read unwrapped.
 [[triage]]
 match.rules = ["yamllint:line-length"]
+match.file_patterns = [".github/workflows/**", ".github/zizmor.yml", "action.yml"]
 set.ignored = true
