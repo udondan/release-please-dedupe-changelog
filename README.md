@@ -1,6 +1,10 @@
 # release-please dedupe changelog
 
-[![Test](https://github.com/udondan/release-please-dedupe-changelog/actions/workflows/test.yml/badge.svg)](https://github.com/udondan/release-please-dedupe-changelog/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/udondan/release-please-dedupe-changelog)](https://github.com/udondan/release-please-dedupe-changelog/releases/latest)
+[![Marketplace](https://img.shields.io/badge/marketplace-release--please--dedupe--changelog-blue?logo=github)](https://github.com/marketplace/actions/release-please-dedupe-changelog)
+[![Test](https://github.com/udondan/release-please-dedupe-changelog/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/udondan/release-please-dedupe-changelog/actions/workflows/test.yml?query=branch%3Amain)
+[![Coverage](https://codecov.io/gh/udondan/release-please-dedupe-changelog/graph/badge.svg)](https://codecov.io/gh/udondan/release-please-dedupe-changelog)
+[![Maintainability](https://qlty.sh/gh/udondan/projects/release-please-dedupe-changelog/maintainability.svg)](https://qlty.sh/gh/udondan/projects/release-please-dedupe-changelog)
 [![License](https://img.shields.io/github/license/udondan/release-please-dedupe-changelog)](https://github.com/udondan/release-please-dedupe-changelog/blob/main/LICENSE)
 
 A GitHub Action that merges the changelog entries of a
