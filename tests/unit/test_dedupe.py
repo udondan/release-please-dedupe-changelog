@@ -142,6 +142,45 @@ def test_entries_with_more_lines_stay() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ('first', 'second'),
+    [
+        ('send notifications to admins', 'send notifications to owners'),
+        ('update docs to latest', 'update docs to stable'),
+        ('add update of a to v2', 'add update of a to v3'),
+    ],
+)
+def test_other_texts_ending_in_to_stay(first: str, second: str) -> None:
+    notes = f'{entry(first, 1)}\n{entry(second, 2)}'
+    assert merge_notes(notes) == notes
+
+
+def test_entries_with_more_lines_after_blank_line_stay() -> None:
+    notes = '\n'.join(
+        [
+            entry('update dependency a to v1', 1),
+            '',
+            '  migrate the config first',
+            '',
+            entry('update dependency a to v2', 2),
+            '',
+            entry('update dependency a to v3', 3),
+            '',
+        ]
+    )
+    assert merge_notes(notes) == '\n'.join(
+        [
+            entry('update dependency a to v1', 1),
+            '',
+            '  migrate the config first',
+            '',
+            entry('update dependency a to v3', 2, 3),
+            '',
+            '',
+        ]
+    )
+
+
 def test_dash_bullets() -> None:
     first = entry('update a to v2', 1).replace('* ', '- ', 1)
     second = entry('update a to v3', 2).replace('* ', '- ', 1)
@@ -194,6 +233,15 @@ def test_changelog_with_one_release() -> None:
     heading = '# Changelog\n\n## [1.0.0](https://example.com)\n\n'
     changelog = f'{heading}{entry("update a to v1", 1)}\n{entry("update a to v2", 2)}\n'
     assert merge_changelog(changelog) == f'{heading}{entry("update a to v2", 1, 2)}\n'
+
+
+def test_changelog_heading_without_link() -> None:
+    old = f'## 1.0.0 (2026-01-01)\n\n{entry("update a to v1", 1)}\n{entry("update a to v2", 2)}\n'
+    changelog = (
+        f'# Changelog\n\n## 1.1.0 (2026-01-02)\n\n{entry("update a to v3", 3)}\n{entry("update a to v4", 4)}\n\n{old}'
+    )
+    merged = f'# Changelog\n\n## 1.1.0 (2026-01-02)\n\n{entry("update a to v4", 3, 4)}\n\n{old}'
+    assert merge_changelog(changelog) == merged
 
 
 def test_changelog_without_release() -> None:

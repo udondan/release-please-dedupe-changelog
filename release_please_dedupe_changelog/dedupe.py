@@ -12,8 +12,9 @@ requests:
     * **deps:** update dependency tar to v8.1.3 ([#649](…), [#673](…)) ([cef13e0](…))
 
 Entries are merged within their section (`### Dependencies`) when they have the same scope and the
-same text without the version: `update <name> to <version>`, optionally followed by `[security]`.
-Entries with exactly the same text, like `lock file maintenance`, are merged as well. The newest
+same text without the version: `update <name> to <version>`, where the version starts with a digit
+or a `v` and a digit or is a commit hash, optionally followed by `[security]`. Entries with exactly
+the same text, like `lock file maintenance`, are merged as well. The newest
 entry is the one with the highest pull request number. Entries without a pull request link and
 entries with more lines (a commit body or breaking change notes) stay as they are. All other lines
 are kept as they are.
@@ -35,12 +36,13 @@ ENTRY = re.compile(
 )
 PR_LINK = re.compile(r'\[#(?P<number>\d+)\]\([^()\s]+\)')
 # The version at the end of a Renovate title: "update X to v1.2.3", "update X digest to abc1234",
-# "update X to v8 [security]"
-VERSION = re.compile(r' to \S+(?: \[security\])?$')
+# "update X to v8 [security]". Other texts, like "send mails to admins", keep their end.
+VERSION = re.compile(r'^(?P<name>update .+) to (?:v?\d\S*|[0-9a-f]{7,40})(?: \[security\])?$')
 # A heading starts a new section; entries are only merged within one.
 HEADING = re.compile(r'^#{1,6} ')
-# The heading of a release in CHANGELOG.md: "## [1.2.3](…) (2026-01-02)" or "### [1.2.3]"
-RELEASE_HEADING = re.compile(r'^#{2,6} \[')
+# The heading of a release in CHANGELOG.md: "## [1.2.3](…) (2026-01-02)", "### [1.2.3]" or, without
+# a link to compare, "## 1.0.0 (2026-01-02)"
+RELEASE_HEADING = re.compile(r'^#{2,6} (?:\[|v?\d+\.\d+\.\d+)')
 
 
 @dataclass
@@ -56,7 +58,8 @@ class Entry:
 
     @property
     def key(self) -> tuple[str, str]:
-        return self.scope, VERSION.sub('', self.text)
+        version = VERSION.match(self.text)
+        return self.scope, version['name'] if version else self.text
 
     def render(self) -> str:
         links = ', '.join(self.prs[number] for number in sorted(self.prs))
@@ -79,16 +82,19 @@ def parse_entry(index: int, line: str) -> Entry | None:
     )
 
 
-def is_continuation(line: str) -> bool:
-    """A line that belongs to the entry above it: indented and not empty."""
-    return bool(line) and line[0] in ' \t' and bool(line.strip())
+def has_continuation(lines: list[str], index: int) -> bool:
+    """Whether the entry at the index has more lines: the next line that is not blank is indented."""
+    for line in lines[index + 1 :]:
+        if line.strip():
+            return line[0] in ' \t'
+    return False
 
 
 def merge_section(lines: list[str]) -> list[str]:
     """Merges the entries of one section, which has no headings."""
     groups: dict[tuple[str, str], list[Entry]] = {}
     for index, line in enumerate(lines):
-        if index + 1 < len(lines) and is_continuation(lines[index + 1]):
+        if has_continuation(lines, index):
             continue
         entry = parse_entry(index, line)
         if entry:

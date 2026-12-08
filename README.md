@@ -94,7 +94,7 @@ jobs:
 
 ## What is merged
 
-- Entries in the same section (`### Dependencies`) with the same scope (`**deps:**`) and the same text apart from the version at the end: `update <name> to <version>`, also with `[security]` after the version. This covers the titles of Renovate, such as `update dependency x to v2`, `update x digest to abc1234`, `update x action to v5` and `update x monorepo to v3`.
+- Entries in the same section (`### Dependencies`) with the same scope (`**deps:**`) and the same text apart from the version at the end: `update <name> to <version>`, also with `[security]` after the version. The version starts with a digit, or with `v` and a digit, or is a commit hash. This covers the titles of Renovate, such as `update dependency x to v2`, `update x digest to abc1234`, `update x action to v5` and `update x monorepo to v3`.
 - Entries with exactly the same text, such as `lock file maintenance`.
 
 The newest entry is the one with the highest pull request number. The merged entry takes its place at the position of the first of them.
@@ -102,7 +102,7 @@ The newest entry is the one with the highest pull request number. The merged ent
 These stay as they are:
 
 - Entries without a pull request link.
-- Entries with more lines, such as a commit body or breaking change notes.
+- Entries with more lines, such as a commit body or breaking change notes, also after a blank line.
 - Every other line, and in changelog mode every release but the newest.
 
 The changelog is changed through the GitHub API: the commit names the version of the file it read, so it fails instead of replacing changes when the branch changed in the meantime.
