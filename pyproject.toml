@@ -65,8 +65,6 @@ pythonpath = ["."]
 [tool.coverage.run]
 branch = true
 source = ["release_please_dedupe_changelog"]
-# runs as a script; tested in a subprocess
-omit = ["release_please_dedupe_changelog/__main__.py"]
 
 [tool.coverage.report]
 fail_under = 100

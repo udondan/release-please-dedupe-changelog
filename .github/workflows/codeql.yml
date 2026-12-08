@@ -1,0 +1,48 @@
+---
+name: CodeQL
+
+on:
+  # Called by the test workflow, so its required job covers the analyses too. A failed analysis
+  # fails the required job.
+  workflow_call:
+  # Weekly, for queries that were added since main last changed.
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions: {}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # upload the results
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@v4
+        id: analyze
+        with:
+          category: /language:${{ matrix.language }}
+          output: ${{ runner.temp }}/codeql-results
+
+      # The analysis succeeds whatever it finds, so fail on the alerts that block the merge here.
+      - name: Check results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SARIF_ID: ${{ steps.analyze.outputs.sarif-id }}
+          LANGUAGE: ${{ matrix.language }}
+        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results" "/language:$LANGUAGE"

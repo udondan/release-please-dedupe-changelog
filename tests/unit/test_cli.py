@@ -1,4 +1,5 @@
 import io
+import runpy
 import subprocess  # nosec B404 the tests run the scripts of this repository
 import sys
 from pathlib import Path
@@ -73,3 +74,32 @@ def test_package_entry_point() -> None:
         text=True,
     )
     assert result.stdout.strip() == __version__
+
+
+# The subprocess above isn't measured, so the tests below run __main__.py in this process.
+
+
+def test_main_module(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setattr(sys, 'argv', ['release_please_dedupe_changelog', '--version'])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module('release_please_dedupe_changelog', run_name='__main__')
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out.strip() == __version__
+
+
+def test_main_path(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    # Run as a path, the package adds its parent directory to sys.path.
+    monkeypatch.setattr(sys, 'path', list(sys.path))
+    monkeypatch.setattr(sys, 'argv', ['release_please_dedupe_changelog', '--version'])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(str(ROOT / 'release_please_dedupe_changelog'), run_name='__main__')
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out.strip() == __version__
+    assert sys.path[0] == str(ROOT)
+
+
+def test_main_old_python(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, 'version_info', (3, 9, 18))
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module('release_please_dedupe_changelog', run_name='__main__')
+    assert exit_info.value.code == 'release-please-dedupe-changelog needs Python 3.10 or newer'

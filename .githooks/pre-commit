@@ -28,7 +28,7 @@ uv run --no-sync ruff check .
 uv run --no-sync ruff format --check .
 uv run --no-sync mypy
 mise run prettier
-mise exec -- shellcheck run.sh scripts/*.sh .githooks/*
+mise exec -- shellcheck run.sh scripts/*.sh .github/scripts/*.sh .githooks/*
 qlty check --all --no-progress
 
 if git diff --cached --name-only | grep -qE '^\.github/|^action\.yml$|^mise\.toml$'; then
