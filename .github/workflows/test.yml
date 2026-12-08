@@ -182,7 +182,10 @@ jobs:
           fi
 
   # CodeQL analyses of the workflows and the Python code. The workflow also runs weekly by itself.
+  # Skipped for pull requests from forks: their token is read-only and can't upload the results.
+  # The run on main after the merge analyzes their changes.
   codeql:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     uses: ./.github/workflows/codeql.yml
     permissions:
       contents: read
