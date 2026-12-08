@@ -2,7 +2,7 @@
 # standard library of the runner, nothing is installed.
 [project]
 name = "release-please-dedupe-changelog"
-version = "0.0.0"
+version = "1.0.0"
 description = "Merges the changelog entries of a release-please release that update the same dependency"
 requires-python = ">=3.10"
 license = "Apache-2.0"
