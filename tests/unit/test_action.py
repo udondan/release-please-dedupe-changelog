@@ -190,3 +190,10 @@ def test_unknown_mode(tmp_path: Path) -> None:
     result = run(tmp_path, {}, mode='other')
     assert result.returncode == 1
     assert "The input mode must be changelog or release, not 'other'" in result.stderr
+
+
+def test_without_token(tmp_path: Path) -> None:
+    result = run(tmp_path, {}, mode='release', tag='v1.2.3', token='')
+    assert result.returncode == 1
+    assert 'the input token is required' in result.stderr
+    assert result.calls == []

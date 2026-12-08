@@ -6,7 +6,17 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo="${INPUT_REPOSITORY:-${GITHUB_REPOSITORY:-}}"
-export GH_TOKEN="${INPUT_TOKEN:?the input token is required}"
+
+# Not ${VAR:?…}: bash 3.2 on macOS prints the error in an assignment but goes on
+require() {
+	if [[ -z "${!1:-}" ]]; then
+		echo "::error::$2" >&2
+		exit 1
+	fi
+}
+
+require INPUT_TOKEN 'the input token is required'
+export GH_TOKEN="$INPUT_TOKEN"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -78,7 +88,8 @@ changelog)
 	done <<<"$branches"
 	;;
 release)
-	tag="${INPUT_TAG:?the input tag is required in release mode}"
+	require INPUT_TAG 'the input tag is required in release mode'
+	tag="$INPUT_TAG"
 	# The template prints the body as it is, without a newline at the end
 	gh release view "$tag" --repo "$repo" --json body --template '{{.body}}' >"$work/old"
 	"$root/run.sh" notes <"$work/old" >"$work/new"
