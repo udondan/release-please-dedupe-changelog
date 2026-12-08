@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Runs the fast checks of CI before a commit, so findings show up locally
+# instead of on the pull request: ruff, mypy, prettier, shellcheck, and for
+# changes to .github/, action.yml or mise.toml also actionlint and zizmor.
+# Install with `mise run hooks`.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+need() {
+	if ! command -v "$1" >/dev/null; then
+		echo "$1 is not installed, see $2" >&2
+		exit 1
+	fi
+}
+
+need mise https://mise.jdx.dev
+need uv https://docs.astral.sh/uv/getting-started/installation/
+need npx https://nodejs.org/en/download
+
+if [ ! -d .venv ]; then
+	echo "the dev tools are not installed, run \`uv sync\`" >&2
+	exit 1
+fi
+
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy
+mise run prettier
+mise exec -- shellcheck run.sh scripts/*.sh .githooks/*
+
+if git diff --cached --name-only | grep -qE '^\.github/|^action\.yml$|^mise\.toml$'; then
+	mise exec -- actionlint
+	mise exec -- zizmor --offline --quiet .
+fi

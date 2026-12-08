@@ -1,0 +1,61 @@
+---
+name: release-please dedupe changelog
+description: Merges the changelog entries of a release-please release that update the same dependency
+author: udondan
+branding:
+  icon: list
+  color: blue
+
+inputs:
+  mode:
+    description: >-
+      changelog: merges the entries of the newest release in the changelog file of the open release
+      pull requests, with a commit to their branches. release: merges the entries in the notes of
+      the release named by tag.
+    required: true
+  token:
+    description: >-
+      Token with write access to the contents of the repository. In changelog mode, use a personal
+      access token or the token of a GitHub App: commits with the workflow token don't start the
+      workflows of the pull request.
+    required: true
+  tag:
+    description: Tag of the release, for the release mode. Drafts work as well.
+    required: false
+    default: ""
+  changelog-path:
+    description: Path of the changelog file in the repository, for the changelog mode
+    required: false
+    default: CHANGELOG.md
+  label:
+    description: Label of the release pull requests, for the changelog mode
+    required: false
+    default: "autorelease: pending"
+  commit-message:
+    description: Message of the commit to the branch of a release pull request
+    required: false
+    default: "chore: merge repeated dependency updates in the changelog"
+  repository:
+    description: Repository as owner/name
+    required: false
+    default: ${{ github.repository }}
+
+outputs:
+  changed:
+    description: true if the changelog of a release pull request or the release notes were changed
+    value: ${{ steps.dedupe.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - id: dedupe
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/scripts/action.sh"'
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_TAG: ${{ inputs.tag }}
+        INPUT_CHANGELOG_PATH: ${{ inputs.changelog-path }}
+        INPUT_LABEL: ${{ inputs.label }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
