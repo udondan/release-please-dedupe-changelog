@@ -1,4 +1,5 @@
 .claude/
+.release-please-manifest.json
 .venv/
 CHANGELOG.md
 tests/unit/fixtures/
