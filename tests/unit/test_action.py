@@ -3,7 +3,7 @@
 import base64
 import json
 import os
-import subprocess
+import subprocess  # nosec B404 the tests run the scripts of this repository
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -91,7 +91,7 @@ def run(tmp_path: Path, state: Mapping[str, object], **inputs: str) -> Result:
         'INPUT_COMMIT_MESSAGE': 'chore: merge',
         **{f'INPUT_{name.upper()}': value for name, value in inputs.items()},
     }
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603 B607 runs the script of this repository with bash from PATH
         ['bash', str(ROOT / 'scripts' / 'action.sh')], env=env, capture_output=True, text=True, check=False
     )
     calls_file = state_dir / 'calls.jsonl'
@@ -193,7 +193,7 @@ def test_unknown_mode(tmp_path: Path) -> None:
 
 
 def test_without_token(tmp_path: Path) -> None:
-    result = run(tmp_path, {}, mode='release', tag='v1.2.3', token='')
+    result = run(tmp_path, {}, mode='release', tag='v1.2.3', token='')  # nosec B106 empty test token
     assert result.returncode == 1
     assert 'the input token is required' in result.stderr
     assert result.calls == []

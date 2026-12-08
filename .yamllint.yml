@@ -1,0 +1,7 @@
+---
+extends: default
+
+rules:
+  # prettier puts one space before an inline comment.
+  comments:
+    min-spaces-from-content: 1

@@ -9,7 +9,7 @@ repo="${INPUT_REPOSITORY:-${GITHUB_REPOSITORY:-}}"
 
 # Not ${VAR:?…}: bash 3.2 on macOS prints the error in an assignment but goes on
 require() {
-	if [[ -z "${!1:-}" ]]; then
+	if [[ -z ${!1:-} ]]; then
 		echo "::error::$2" >&2
 		exit 1
 	fi
@@ -30,7 +30,7 @@ output() {
 
 # Percent-encodes a value for a URL; slashes stay with --path
 uri() {
-	if [[ "${2:-}" == --path ]]; then
+	if [[ ${2:-} == --path ]]; then
 		jq -rn --arg value "$1" '$value | split("/") | map(@uri) | join("/")'
 	else
 		jq -rn --arg value "$1" '$value | @uri'
@@ -76,12 +76,12 @@ changelog() {
 case "${INPUT_MODE:-}" in
 changelog)
 	branches="$(gh pr list --repo "$repo" --state open --label "$INPUT_LABEL" --json headRefName --jq '.[].headRefName')"
-	if [[ -z "$branches" ]]; then
+	if [[ -z $branches ]]; then
 		echo "No open pull request with the label $INPUT_LABEL"
 	fi
 	# Not `[[ … ]] && changelog`: set -e doesn't stop at errors in a function called in a list
 	while IFS= read -r branch; do
-		if [[ -z "$branch" ]]; then
+		if [[ -z $branch ]]; then
 			continue
 		fi
 		changelog "$branch"

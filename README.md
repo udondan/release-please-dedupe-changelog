@@ -3,9 +3,13 @@
 [![Test](https://github.com/udondan/release-please-dedupe-changelog/actions/workflows/test.yml/badge.svg)](https://github.com/udondan/release-please-dedupe-changelog/actions/workflows/test.yml)
 [![License](https://img.shields.io/github/license/udondan/release-please-dedupe-changelog)](https://github.com/udondan/release-please-dedupe-changelog/blob/main/LICENSE)
 
-A GitHub Action that merges the changelog entries of a [release-please](https://github.com/googleapis/release-please) release that update the same dependency.
+A GitHub Action that merges the changelog entries of a
+[release-please](https://github.com/googleapis/release-please) release that
+update the same dependency.
 
-Renovate opens a pull request for every new version of a dependency. When a dependency gets several updates between two releases, release-please lists each of them:
+Renovate opens a pull request for every new version of a dependency. When a
+dependency gets several updates between two releases, release-please lists each
+of them:
 
 ```text
 ### Dependencies
@@ -15,7 +19,8 @@ Renovate opens a pull request for every new version of a dependency. When a depe
 * **deps:** update dependency tar to v8.1.3 ([#673](…)) ([cef13e0](…))
 ```
 
-The action turns them into one entry, with the text and the commit of the newest update and the links of all pull requests:
+The action turns them into one entry, with the text and the commit of the newest
+update and the links of all pull requests:
 
 ```text
 ### Dependencies
@@ -25,12 +30,20 @@ The action turns them into one entry, with the text and the commit of the newest
 
 ## Usage
 
-release-please writes the changelog to the branch of its release pull request, and takes the release notes from the body of that pull request. The action has two modes for these two places:
+release-please writes the changelog to the branch of its release pull request,
+and takes the release notes from the body of that pull request. The action has
+two modes for these two places:
 
-- `changelog` merges the entries of the newest release in the changelog file of every open release pull request, with a commit to its branch. Run it after release-please when no release was created. release-please rebuilds the branch when new commits change the release notes, and the next run merges again.
-- `release` merges the entries in the notes of the release that release-please just created. Drafts work as well.
+- `changelog` merges the entries of the newest release in the changelog file of
+  every open release pull request, with a commit to its branch. Run it after
+  release-please when no release was created. release-please rebuilds the branch
+  when new commits change the release notes, and the next run merges again.
+- `release` merges the entries in the notes of the release that release-please
+  just created. Drafts work as well.
 
-The body of the release pull request is left as it is: when it differs from the body that release-please generates, release-please rebuilds the pull request on every run.
+The body of the release pull request is left as it is: when it differs from the
+body that release-please generates, release-please rebuilds the pull request on
+every run.
 
 ```yaml
 permissions:
@@ -72,7 +85,10 @@ jobs:
           tag: ${{ needs.release-please.outputs.tag_name }}
 ```
 
-`RELEASE_TOKEN` is a personal access token or the token of a GitHub App with write access to the contents of the repository. The workflow token works for the release mode, but a commit made with it doesn't start the workflows of the release pull request, so the checks of the commit in changelog mode never run.
+`RELEASE_TOKEN` is a personal access token or the token of a GitHub App with
+write access to the contents of the repository. The workflow token works for the
+release mode, but a commit made with it doesn't start the workflows of the
+release pull request, so the checks of the commit in changelog mode never run.
 
 ## Inputs
 
@@ -94,22 +110,33 @@ jobs:
 
 ## What is merged
 
-- Entries in the same section (`### Dependencies`) with the same scope (`**deps:**`) and the same text apart from the version at the end: `update <name> to <version>`, also with `[security]` after the version. The version starts with a digit, or with `v` and a digit, or is a commit hash. This covers the titles of Renovate, such as `update dependency x to v2`, `update x digest to abc1234`, `update x action to v5` and `update x monorepo to v3`.
+- Entries in the same section (`### Dependencies`) with the same scope
+  (`**deps:**`) and the same text apart from the version at the end:
+  `update <name> to <version>`, also with `[security]` after the version. The
+  version starts with a digit, or with `v` and a digit, or is a commit hash.
+  This covers the titles of Renovate, such as `update dependency x to v2`,
+  `update x digest to abc1234`, `update x action to v5` and
+  `update x monorepo to v3`.
 - Entries with exactly the same text, such as `lock file maintenance`.
 
-The newest entry is the one with the highest pull request number. The merged entry takes its place at the position of the first of them.
+The newest entry is the one with the highest pull request number. The merged
+entry takes its place at the position of the first of them.
 
 These stay as they are:
 
 - Entries without a pull request link.
-- Entries with more lines, such as a commit body or breaking change notes, also after a blank line.
+- Entries with more lines, such as a commit body or breaking change notes, also
+  after a blank line.
 - Every other line, and in changelog mode every release but the newest.
 
-The changelog is changed through the GitHub API: the commit names the version of the file it read, so it fails instead of replacing changes when the branch changed in the meantime.
+The changelog is changed through the GitHub API: the commit names the version of
+the file it read, so it fails instead of replacing changes when the branch
+changed in the meantime.
 
 ## Requirements
 
-The action runs bash, `gh`, `jq` and the Python of the runner (3.10 or newer, standard library only). GitHub-hosted runners have all of them.
+The action runs bash, `gh`, `jq` and the Python of the runner (3.10 or newer,
+standard library only). GitHub-hosted runners have all of them.
 
 ## License
 

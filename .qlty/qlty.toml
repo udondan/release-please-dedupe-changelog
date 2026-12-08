@@ -1,0 +1,122 @@
+# Used by the qlty job of test.yml and the pre-commit hook. All plugins and the
+# code smells block, so a finding fails the job.
+#
+# Guide: https://qlty.sh/d/config, reference: https://qlty.sh/d/qlty-toml
+config_version = "0"
+
+exclude_patterns = [
+  "*_min.*",
+  "*-min.*",
+  "*.min.*",
+  "**/.yarn/**",
+  "**/*.d.ts",
+  "**/assets/**",
+  "**/bower_components/**",
+  "**/build/**",
+  "**/cache/**",
+  "**/config/**",
+  "**/db/**",
+  "**/deps/**",
+  "**/dist/**",
+  "**/extern/**",
+  "**/external/**",
+  "**/generated/**",
+  "**/Godeps/**",
+  "**/gradlew/**",
+  "**/mvnw/**",
+  "**/node_modules/**",
+  "**/protos/**",
+  "**/seed/**",
+  "**/target/**",
+  "**/templates/**",
+  "**/testdata/**",
+  "**/vendor/**",
+  ".claude/**",
+]
+
+test_patterns = [
+  "**/test/**",
+  "**/tests/**",
+  "**/spec/**",
+  "**/*.test.*",
+  "**/*.spec.*",
+  "**/*_test.*",
+  "**/*_spec.*",
+  "**/test_*.*",
+  "**/spec_*.*",
+]
+
+[smells]
+mode = "block"
+
+[[source]]
+name = "default"
+default = true
+
+[[plugin]]
+name = "actionlint"
+
+[[plugin]]
+name = "bandit"
+
+# Secret scanning alongside trufflehog: the two detect different secrets, neither is a superset.
+[[plugin]]
+name = "gitleaks"
+
+[[plugin]]
+name = "markdownlint"
+
+# Only the linter: ruff format already runs in the lint job of test.yml.
+[[plugin]]
+name = "ruff"
+drivers = [
+  "lint",
+]
+
+[[plugin]]
+name = "shellcheck"
+
+# Keeps the default indentation with tabs, which the scripts use.
+[[plugin]]
+name = "shfmt"
+
+# qlty doesn't detect the git hooks by their shebang, so list them by path.
+[file_types.shell]
+globs = ["*.sh", "*.bash", ".githooks/*"]
+
+[[plugin]]
+name = "trufflehog"
+
+[[plugin]]
+name = "yamllint"
+
+[[plugin]]
+name = "zizmor"
+
+# pytest checks with assert.
+[[triage]]
+match.rules = ["bandit:B101"]
+match.file_patterns = ["tests/**"]
+set.ignored = true
+
+# The release-please CHANGELOG repeats section headings like "Bug Fixes" across
+# versions and is machine-generated.
+[[exclude]]
+plugins = ["markdownlint"]
+file_patterns = ["CHANGELOG.md"]
+
+# Verbatim bodies of a release-please PR, which the tests compare byte for byte.
+[[exclude]]
+plugins = ["markdownlint"]
+file_patterns = ["tests/unit/fixtures/**"]
+
+# Workflows start with `on:`, which yamllint reads as a boolean key.
+[[triage]]
+match.rules = ["yamllint:truthy"]
+set.ignored = true
+
+# Long `uses:` lines with SHA pins, descriptions and comments are easier to read
+# unwrapped.
+[[triage]]
+match.rules = ["yamllint:line-length"]
+set.ignored = true
