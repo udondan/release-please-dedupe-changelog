@@ -1,0 +1,76 @@
+---
+name: release-please
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# The changelog job commits to the branch of the release PR, which the next run rebuilds
+concurrency: release-please
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ secrets.OVERRIDE_TOKEN }}
+
+  # The action of this repository, from the checkout: merges the repeated dependency updates in
+  # the changelog of the release PR. OVERRIDE_TOKEN, so the commit starts the checks of the PR.
+  changelog:
+    needs: release-please
+    if: needs.release-please.outputs.release_created != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./
+        with:
+          mode: changelog
+          token: ${{ secrets.OVERRIDE_TOKEN }}
+
+  # release-please takes the release notes from the body of the release PR, which keeps the
+  # repeated entries
+  release-notes:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./
+        with:
+          mode: release
+          token: ${{ secrets.OVERRIDE_TOKEN }} # draft releases need write access
+          tag: ${{ needs.release-please.outputs.tag_name }}
+
+  # release-please creates the release as a draft, which doesn't trigger workflows, so the publish
+  # workflow is started here.
+  publish:
+    needs:
+      - release-please
+      - release-notes
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start publish workflow
+        run: gh workflow run publish.yml --repo "${GITHUB_REPOSITORY}" --ref main -f tag="${TAG}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}

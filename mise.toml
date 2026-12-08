@@ -1,0 +1,79 @@
+[tools]
+# Installed by the Test workflow with jdx/mise-action. The unit tests take the
+# Python versions from their matrix.
+uv = "0.13.8"
+# Workflow linting in test.yml
+actionlint = "1.7.12"
+# The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
+shellcheck = "0.11.0"
+zizmor = "1.32.0"
+
+[vars]
+# prettier runs through npx, so it needs no mise tool, only Node on the PATH.
+prettier = "npx --yes prettier@3.9.10 --log-level warn"
+
+[tasks.lint]
+description = "prettier --check, ruff check, ruff format --check, mypy"
+depends = ["prettier"]
+run = [
+  "uv run ruff check .",
+  "uv run ruff format --check .",
+  "uv run mypy",
+]
+
+[tasks.format]
+description = "ruff check --fix, ruff format, prettier --write"
+run = [
+  "uv run ruff check --fix .",
+  "uv run ruff format .",
+  "{{vars.prettier}} --write '**/*.{md,yml,yaml,json}'",
+]
+
+[tasks.prettier]
+description = "prettier --check over the docs and config files"
+run = "{{vars.prettier}} --check '**/*.{md,yml,yaml,json}'"
+
+[tasks.test]
+description = "unit tests"
+run = "uv run pytest"
+
+[tasks.coverage]
+description = "unit tests with line and branch coverage, fails below 100%"
+run = [
+  "uv run coverage run -m pytest",
+  "uv run coverage report",
+]
+
+[tasks.actions]
+description = "actionlint, shellcheck and zizmor"
+run = [
+  "mise exec -- actionlint",
+  "mise exec -- shellcheck run.sh scripts/*.sh .githooks/*",
+  "mise exec -- zizmor .",
+]
+
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts. Never set core.hooksPath, it switches off
+# the global hooks.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for file in .githooks/*; do
+  name="$(basename "$file")"
+  ln -sf "../../.githooks/$name" "$hooks/$name"
+  echo "installed $hooks/$name"
+  if [ ! -x "$hooks/$name" ]; then
+    echo "warning: $hooks/$name does not resolve to an executable file; the hook will not run" >&2
+  fi
+done
+path="$(git config --get core.hooksPath || true)"
+if [ -n "$path" ]; then
+  echo "note: core.hooksPath is set to $path; the installed hooks run only if the hooks there call $hooks/<name>" >&2
+fi
+"""
+
+[tasks.all]
+description = "lint, coverage and actions"
+depends = ["lint", "coverage", "actions"]
