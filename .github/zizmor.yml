@@ -1,3 +1,4 @@
+---
 # First-party actions keep their version tags, everything else is pinned to a commit SHA.
 rules:
   unpinned-uses:

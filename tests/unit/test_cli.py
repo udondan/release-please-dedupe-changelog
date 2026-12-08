@@ -1,5 +1,5 @@
 import io
-import subprocess
+import subprocess  # nosec B404 the tests run the scripts of this repository
 import sys
 from pathlib import Path
 
@@ -56,12 +56,17 @@ def test_unknown_kind(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_run_sh() -> None:
     body = (FIXTURES / 'release-pr-body.md').read_bytes()
-    result = subprocess.run(['bash', str(ROOT / 'run.sh'), 'notes'], input=body, capture_output=True, check=True)
+    result = subprocess.run(  # nosec B603 B607 runs run.sh of this repository with bash from PATH
+        ['bash', str(ROOT / 'run.sh'), 'notes'],
+        input=body,
+        capture_output=True,
+        check=True,
+    )
     assert result.stdout == (FIXTURES / 'release-pr-body.merged.md').read_bytes()
 
 
 def test_package_entry_point() -> None:
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603 runs the package of this repository with the current Python
         [sys.executable, '-I', str(ROOT / 'release_please_dedupe_changelog'), '--version'],
         capture_output=True,
         check=True,
