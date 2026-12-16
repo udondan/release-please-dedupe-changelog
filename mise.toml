@@ -6,7 +6,7 @@ uv = "0.13.15"
 actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
 shellcheck = "0.11.0"
-zizmor = "1.32.0"
+zizmor = "1.33.1"
 
 [vars]
 # prettier runs through npx, so it needs no mise tool, only Node on the PATH.
