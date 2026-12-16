@@ -31,7 +31,7 @@ mise run prettier
 mise exec -- shellcheck run.sh scripts/*.sh .github/scripts/*.sh .githooks/*
 qlty check --all --no-progress
 
-if git diff --cached --name-only | grep -qE '^\.github/|^action\.yml$|^mise\.toml$'; then
+if grep -qE '^\.github/|^action\.yml$|^mise\.toml$' < <(git diff --cached --name-only); then
 	mise exec -- actionlint
 	mise exec -- zizmor --offline --quiet .
 fi
